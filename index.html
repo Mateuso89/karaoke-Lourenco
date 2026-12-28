@@ -70,6 +70,7 @@ body.singing{overflow:hidden;background:black}
 <button id="dismissScore" onclick="closeScore()">Voltar ao catálogo</button>
 <div id="confetti" aria-hidden="true"></div></div>
 <div id="pauseBar" hidden>
+<strong id="pausedTitle" style="width:100%;text-align:center"></strong>
 <button onclick="toggle()">Continuar</button>
 <button onclick="seek(0);toggle()">Reiniciar</button>
 <button id="skip" onclick="take()">Próxima</button>
@@ -176,6 +177,7 @@ function player(){
  v.hidden=!(current&&local)
  el('caption').hidden=el('badge').hidden=el('wave').hidden=!v.hidden
  const shown=current||queue[0]
+ el('pausedTitle').textContent=shown?.name||''
  el('caption').innerHTML=shown?'<h2>'+esc(shown.name)+'</h2><p>'+esc(shown.artist)+'</p>'+opening(shown):'<h2>Escolha uma música</h2>'
  el('badge').textContent=!current?(shown?'A SEGUIR':'PALCO'):playing?'EM REPRODUÇÃO':'EM PAUSA'
  controls();progress()
@@ -390,8 +392,13 @@ el('csv').onchange=async e=>{
 // Amostra opcional para desenvolvimento. O MP4 fica fora do Git.
 function preview(){
  const sample={code:'01002',name:'Agora Chora',artist:'Aviões do Forró e Banda Calypso',start:'Sei que nada vai fazer você voltar',path:samplePath}
- songs=[sample];index();current=sample;local=true;url=v.src
- el('mode').textContent='Acervo local'
+ // Três escolhas para testar a fila com um único vídeo local.
+ songs=[sample,
+  {...sample,code:'01003',name:'Último Forró da Noite',artist:'Trio Lua Nova'},
+  {...sample,code:'01004',name:'Saudade na Varanda',artist:'Lia do Sertão'}
+ ]
+ index();current=sample;queue=songs.slice(1);local=true;url=v.src
+ el('mode').textContent='Acervo de teste'
  el('import').disabled=false
  el('source').close()
  render();lineup();player()

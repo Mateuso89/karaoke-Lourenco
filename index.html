@@ -35,12 +35,32 @@ body.singing{overflow:hidden;background:black}
 .singing .caption .opening{font-weight:700;font-size:clamp(24px,5vw,90px);color:white;display:block}
 .singing .caption:has(.opening) h2,.singing .caption:has(.opening) p{display:none}
 @media(max-width:620px){.caption .opening{font-size:13px;margin-top:5px}.caption{padding-top:20px!important}}
+
+#result{position:absolute;inset:0;overflow:hidden;text-align:center;display:grid;place-content:center;background:radial-gradient(ellipse at center,#16392d,#081411 76%);color:#79ffb4;cursor:pointer}
+#result.perfect{color:#ffe384;background:radial-gradient(ellipse at center,#554016,#171407 75%)}
+#result.zero{color:#ffab92;background:radial-gradient(ellipse at center,#462221,#180e11 75%)}
+#result small{font-size:clamp(14px,2vmin,28px);letter-spacing:.22em;color:inherit;text-transform:uppercase}
+#points{font-size:min(41vmin,29vw);font-weight:900;line-height:1.05;letter-spacing:-.06em;font-variant-numeric:tabular-nums;text-shadow:0 0 60px #ffffff22;padding-right:.06em}
+#verdict{font-size:clamp(20px,5.2vmin,80px);color:white;font-weight:700;max-width:90vw;text-wrap:balance}
+#result button{margin:5vmin auto 0;background:#ffffff0f;border-color:#ffffff44;color:#fff}
+#result i{position:absolute;top:-6%;width:1vmin;height:2.6vmin;animation:fall 3s linear both;pointer-events:none}
+#result.reveal #points{animation:pop .48s ease-out}
+#result.perfect.reveal{animation:shake .36s ease-out}
+@keyframes pop{0%{transform:scale(.7)}50%{transform:scale(1.1)}}
+@keyframes shake{15%,65%{transform:translateX(-.6vw)}35%,80%{transform:translateX(.6vw)}}
+@keyframes fall{to{transform:translate(6vw,115vh) rotate(720deg)}}
+@media(prefers-reduced-motion:reduce){#result,#result #points{animation:none!important}#result i{display:none}}
 </style>
 <header><svg viewBox="0 0 40 40"><rect width="40" height="40" rx="13" fill="#76f5a6"/><path d="M8 18v5m6-11v16m6-21v26m6-19v12m6-8v4" stroke="#10271b" stroke-width="3" stroke-linecap="round"/></svg><strong>Videokê <em>Lourenço</em></strong><small class="push" id="mode">Acervo local</small><button onclick="el('source').showModal()">Abrir acervo</button></header>
 <main><section><div class="line"><h1>Catálogo</h1><small id="count" class="push"></small></div>
 <div class="line search"><span data-i="search"></span><input type="search" id="query" placeholder="Código, artista, música ou início da letra" aria-label="Pesquisar no catálogo"><kbd>/</kbd></div>
 <div class="line tabs" id="tabs"></div><div id="results"></div><button id="more" hidden>Mostrar mais</button></section>
 <aside class="side"><div class="panel"><div class="stage" id="stage" tabindex="-1" aria-label="Palco do videokê"><div class="wave" id="wave"></div><div id="caption" class="caption"></div><span id="badge" class="badge"></span><video preload="auto" playsinline controls id="video" src="media/01002.mp4"></video>
+<div id="result" hidden>
+<small id="scoreLabel"></small><div id="points" aria-hidden="true"></div>
+<p id="verdict" role="status"></p>
+<button id="dismissScore" onclick="closeScore()">Voltar ao catálogo</button>
+<div id="confetti" aria-hidden="true"></div></div>
 <div id="pauseBar" hidden>
 <button onclick="toggle()">Continuar</button>
 <button onclick="seek(0);toggle()">Reiniciar</button>
@@ -58,6 +78,11 @@ body.singing{overflow:hidden;background:black}
 <p><button onclick="el('files').click()">Escolher vídeos MP4</button><input id="files" type="file" accept="video/mp4,.mp4" multiple hidden></p>
 <p>Os vídeos aparecem pelo nome do arquivo. Para buscar por cantor, título e início, importe também um CSV em UTF-8 com as colunas código, cantor, música e início, nessa ordem, separadas por ponto e vírgula.</p>
 <button id="import" onclick="el('csv').click()" disabled>Associar CSV aos vídeos</button><input type="file" accept=".csv" id="csv" hidden>
+<p><button onclick="el('jingleFile').click()">Escolher sons de pontuação</button>
+<input hidden type="file" multiple id="jingleFile" accept="audio/*"></p>
+<audio id="zero" preload="auto" src="media/nota-0.wav"></audio>
+<audio id="normal" preload="auto" src="media/nota-50-99.wav"></audio>
+<audio id="perfect" preload="auto" src="media/nota-100.wav"></audio>
 <p><button id="demo">Voltar à demonstração</button></p></dialog>
 <script>
 const el=id=>document.getElementById(id), v=el('video'), q=el('query')
@@ -121,6 +146,10 @@ function take(i=0){if(queue[i])start(queue.splice(i,1)[0])}
 el('clear').onclick=()=>{if(confirm('Remover todas as músicas da fila?')){queue=[];lineup()}}
 q.oninput=()=>filter(tab);el('more').onclick=()=>{limit+=60;render()}
 document.onkeydown=e=>{
+ if(scoring){
+  if(['Escape','Enter',' '].includes(e.key)){e.preventDefault();if(!e.repeat)closeScore()}
+  return
+ }
  if(singing){
   if(e.key==='Escape'){e.preventDefault();backToCatalog()}
   else if(e.code==='Space'&&document.activeElement?.tagName!=='BUTTON'){e.preventDefault();if(!e.repeat)toggle()}
@@ -163,6 +192,7 @@ function enterStage(){
  }
 }
 function backToCatalog(){
+ if(scoring)return closeScore()
  if(!singing)return
  singing=false
  nativeStage=false
@@ -179,6 +209,8 @@ document.addEventListener('fullscreenchange',()=>{
  }else if(nativeStage)backToCatalog()
 })
 function toggle(){
+ if(scoring)return
+ armJingle()
  if(!current)return take()
  if(playing){
   if(local)v.pause()
@@ -197,16 +229,90 @@ function failedVideo(){
  toast('Não foi possível tocar este MP4. Verifique o formato e o acesso ao arquivo.')
 }
 function seek(n){if(local)v.currentTime=n;pos=n;progress()}
-function finish(){
+const result=el('result'),sounds={0:el('zero'),100:el('perfect'),'50-99':el('normal')}
+let scoring=false,rollTimer,returnTimer,revealTimer
+el('jingleFile').onchange=e=>{
+ let count=0
+ for(const file of e.target.files){
+  const key=/^nota-(0|50-99|100)\.(wav|mp3|m4a|ogg)$/i.exec(file.name)?.[1]
+  if(!key)continue
+  const audio=sounds[key]
+  if(audio.src.startsWith('blob:'))URL.revokeObjectURL(audio.src)
+  audio.src=URL.createObjectURL(file);count++
+ }
+ e.target.value=''
+ el('source').close()
+ toast(count?count+' som(ns) selecionado(s)':'Use nota-0.wav, nota-50-99.wav ou nota-100.wav')
+}
+function armJingle(){
+ if(playing)return
+ for(const audio of Object.values(sounds)){
+  if(!audio.src||audio.error)continue
+  audio.muted=true
+  audio.play().then(()=>{if(audio.muted){audio.pause();audio.currentTime=0}}).catch(()=>{})
+ }
+}
+// Mil bilhetes: 50 zeros, 100 notas máximas e 17 de cada nota de 50 a 99.
+function drawScore(random=Math.random){
+ const ticket=Math.floor(random()*1000)
+ if(ticket<50)return 0
+ if(ticket<150)return 100
+ return 50+Math.floor((ticket-150)/17)
+}
+const reactions={
+ 0:['NT: nem tentou!','Desliga o microfone!','O microfone estava ligado?','Hoje o playback venceu!'],
+ 5:['Treina mais um pouquinho!','Que tal uma aula de canto?','O importante é participar!'],
+ 6:['Craque do chuveiro!','O shampoo pediu bis!','Cantando no chuveiro, hein?'],
+ 7:['Já dá pra cantar no churrasco!','A família aprovou!','Tá pegando o jeito!'],
+ 8:['Arrasou!','Já pode pedir cachê!','Essa merece bis!'],
+ 9:['Cadê o contrato da gravadora?','Que vozeirão!','Já pode sair em turnê!'],
+ 10:['É você, Michael Jackson?','Elvis Presley está entre nós!','Nasceu uma estrela!','Nota máxima! O palco é seu!']
+}
+function closeScore(){
+ if(!scoring)return
+ scoring=false
+ clearInterval(rollTimer);clearTimeout(revealTimer);clearTimeout(returnTimer)
+ for(const audio of Object.values(sounds)){audio.pause();audio.currentTime=0}
+ result.hidden=true;el('confetti').innerHTML=''
  backToCatalog()
  stop()
  current=null
  lineup()
 }
+function finish(){
+ if(!singing||!playing||!current||scoring)return
+ scoring=true;playing=false
+ const score=drawScore()
+ const messages=reactions[Math.floor(score/10)]
+ const message=messages[Math.floor(Math.random()*messages.length)]
+ const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches
+ el('pauseBar').hidden=true
+ result.className=''
+ result.hidden=false
+ el('scoreLabel').textContent='Sorteando a nota'
+ el('points').textContent='—'
+ el('verdict').textContent=''
+ el('dismissScore').focus({preventScroll:true})
+ if(!reduced)rollTimer=setInterval(()=>{el('points').textContent=50+Math.floor(Math.random()*51)},65)
+ revealTimer=setTimeout(()=>{
+  clearInterval(rollTimer)
+  result.className='reveal '+(score===100?'perfect':score===0?'zero':'')
+  el('scoreLabel').textContent=score===100?'Nota máxima':'Sua nota'
+  el('points').textContent=score
+  el('verdict').textContent=message
+  el('verdict').setAttribute('aria-label',score+' pontos. '+message)
+  if(score===100){
+   if(!reduced)el('confetti').innerHTML=Array.from({length:84},(_,i)=>'<i style="left:'+i*1.18+'%;background:'+['#fc6','#8fa','#fa9','#fff'][i%4]+';animation-delay:'+Math.random()*1.4+'s;animation-duration:'+(2+Math.random()*2)+'s"></i>').join('')
+  }
+  const jingle=sounds[score]||sounds['50-99']
+  if(!jingle.error&&!v.muted){jingle.muted=false;jingle.currentTime=0;jingle.play().catch(()=>{})}
+  returnTimer=setTimeout(closeScore,score===100?5200:3400)
+ },reduced?0:1250)
+}
 function fullscreen(){if(!singing)toggle()}
-stage.onclick=e=>{if(!e.target.closest('#pauseBar')&&(current||queue.length))toggle()}
-v.onplaying=()=>{if(local&&singing&&!v.paused){playing=true;remember();player()}}
-v.onpause=()=>{if(local&&v.paused&&!v.ended){playing=false;player()}}
+stage.onclick=e=>{if(!scoring&&!e.target.closest('#pauseBar,#result')&&(current||queue.length))toggle()}
+v.onplaying=()=>{if(!scoring&&local&&singing&&!v.paused){playing=true;remember();player()}}
+v.onpause=()=>{if(!scoring&&local&&v.paused&&!v.ended){playing=false;player()}}
 v.onerror=()=>{
  if(!local||!v.error||v.src!==url)return
  const missing=current?.path
@@ -218,7 +324,7 @@ v.onerror=()=>{
  }
 }
 v.ontimeupdate=v.onloadedmetadata=()=>{if(local&&current&&v.readyState>=1){pos=v.currentTime;len=Number.isFinite(v.duration)?v.duration:0;progress()}}
-v.onended=()=>{if(v.ended)finish()}
+v.onended=()=>{if(v.ended&&local&&!v.seeking)finish()}
 el('seek').oninput=e=>seek(+e.target.value)
 setInterval(()=>{if(!local&&playing){pos++;progress();if(pos>=len)finish()}},1000)
 el('wave').innerHTML='<svg viewBox="0 0 480 102" width="100%">'+Array.from({length:30},(_,i)=>'<path d="M-5 '+(60+i)+' C125 '+(-100+i*6)+' 300 '+(220-i*6)+' 485 '+(25+i*2)+'" fill="none" stroke="hsl('+(126+i*1.4)+' 99% 80%)" opacity=".44" stroke-width=".85"/>').join('')+'</svg>'

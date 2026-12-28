@@ -15,7 +15,7 @@ if html.count(marker) != 1:
     raise ValueError("Verifique a fonte do player no index.html")
 embedded = b'src="data:video/mp4;base64,' + base64.b64encode(video) + b'"'
 out = root / "Videoke-Lourenco.html"
-for name in ("nota-0.wav", "nota-50-99.wav", "nota-100.wav"):
+for name in ("rufar.wav", "nota-0.wav", "nota-50-99.wav", "nota-100.wav"):
     sound = root / "media" / name
     if sound.is_file():
         html = html.replace(f'src="media/{name}"'.encode(),

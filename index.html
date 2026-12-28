@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Videokê Lourenço · MVP 0.3</title>
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Videokê Lourenço · MVP 0.4</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101313;color:#fafffc;font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--accent:#69ef9f;--line:#303b37;--muted:#a8bbb1;color-scheme:dark}header,.line,.tools,.row,button,label,.controls,.track{display:flex;align-items:center;gap:12px}header{height:78px;border-bottom:1px solid var(--line);padding:0 max(4vw,(100vw - 1380px)/2);background:#151918}header strong{font-size:21px;letter-spacing:-.8px}em{color:var(--accent);font-style:normal}header svg{width:40px;height:40px}button,label{font:inherit;font-size:14px;cursor:pointer;background:#242c29;border:1px solid #394640;color:inherit;border-radius:10px;padding:10px 14px;justify-content:center}button:hover,label:hover{background:#305540}button:disabled{opacity:.4;cursor:default}button:focus-visible,label:focus-within{outline:2px solid var(--accent)}.push{margin-left:auto}main{max-width:1500px;margin:auto;padding:34px 4vw;display:grid;grid-template-columns: minmax(0,1.6fr) minmax(350px,1fr);gap:3vw}h1,h2,p{margin:0}h1{font-size:32px;letter-spacing:-1.2px}h2{font-size:21px;letter-spacing:-.5px}small,.sub{color:var(--muted);font-size:13px}.search{margin:22px 0 16px;background:#1e2523;border-radius:14px;padding:0 17px;border:1px solid #414e48;height:58px;color:var(--accent)}.search:focus-within{border-color:var(--accent)}input[type=search]{background:transparent;color:white;font:inherit;width:100%;outline:none;border:0}input::placeholder{color:#9eafa7}.icon{width:20px;height:20px;flex:none}kbd{border:1px solid #48584e;border-radius:6px;padding:3px 7px;color:#bccdc3}.tabs{gap:8px;margin-bottom:16px}.tabs button{border-radius:30px;padding:8px 16px;background:none;color:#c2d3ca}.tabs .on{background:#204736;color:#cbffdc;border-color:#387655}.row{min-height:74px;border-bottom:1px solid #28302e;padding:10px 3px}.row:hover{background:#1b2420}.code{font:13px monospace;color:#baccc2;letter-spacing:.4px}.info{min-width:0;flex:1}.info b,.info small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.info small{margin-top:5px}.art{height:48px;width:48px;flex:none;border-radius:10px;overflow:hidden}.flat{background:transparent;border:none;padding:7px;color:#b4cabe}.add{background:#203d30;color:#8fffb3;padding:8px;border:0}.fav{color:#ff90b2}.panel{border:1px solid var(--line);border-radius:20px;overflow:hidden;background:#191e1d}.stage{background:radial-gradient(ellipse at 50% 150%,#188452,transparent 75%),linear-gradient(125deg,#153729,#10201c);position:relative;aspect-ratio:16/8.6;overflow:hidden;display:grid;place-items:center;text-align:center}.stage video{position:absolute;width:100%;height:100%;background:black;object-fit:contain}.wave{position:absolute;width:100%;bottom:0;opacity:.85}.stage h2{font-size:clamp(20px,2vw,30px);margin-bottom:7px}.stage p{color:#d2ffe8}.stage .caption{position:relative;padding:0 16px 12px;max-width:100%;overflow-wrap:anywhere}.badge{position:absolute;left:17px;top:15px;font-size:11px;font-weight:700;letter-spacing:1.3px;color:#d8ffe4}.badge:before{content:'●';color:#c9ff86;margin-right:7px}.controlbox{padding:15px 20px}.track{font:12px monospace;color:#b9cec3}.track input{width:100%;accent-color:#63ed9b}.controls{justify-content:space-between;margin-top:10px;gap:2px}.primary{background:#69ef9f;color:#092217;border:0;border-radius:50%;width:48px;height:48px}.primary:hover{background:#a2ffc8}.queue{padding:21px;margin-top:18px}.queue .row{gap:7px}.queue .row:last-child{border:none}.queue .flat{padding:4px}.queue .icon{width:17px}.num{color:var(--accent);font-size:13px;font-weight:bold;background:#233f33;border-radius:7px;padding:4px 8px}.empty{text-align:center;color:var(--muted);padding:32px 4px;line-height:1.6}.notice{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#dbffe5;color:#102419;padding:12px 20px;border-radius:12px;z-index:5;box-shadow:0 4px 20px #0006}.side{position:sticky;top:14px;align-self:start}.queueList{max-height:32vh;overflow:auto}dialog{width:min(480px,94vw);border:1px solid #46534c;border-radius:18px;padding:26px;background:#1d2321;color:white}dialog p{line-height:1.55;color:#c0d4ca;margin:16px 0}dialog::backdrop{background:#070a09bf}dialog label{margin-top:12px} [hidden]{display:none!important}
 @media(max-width:850px){main{display:flex;flex-direction:column;padding-top:20px}.side{position:static;width:100%;order:-1;display:grid;grid-template-columns:1fr 1fr;gap:12px}.queue{margin:0;padding:13px}.queueList{max-height:230px}.stage{aspect-ratio:16/8}.tools{gap:4px}}
@@ -36,28 +36,32 @@ body.singing{overflow:hidden;background:black}
 .singing .caption:has(.opening) h2,.singing .caption:has(.opening) p{display:none}
 @media(max-width:620px){.caption .opening{font-size:13px;margin-top:5px}.caption{padding-top:20px!important}}
 
-#result{position:absolute;z-index:2;inset:0;overflow:hidden;text-align:center;display:grid;place-content:center;background:radial-gradient(ellipse at center,#16392d,#081411 76%);color:#79ffb4;cursor:pointer}
-#result.perfect{color:#ffe384;background:radial-gradient(ellipse at center,#554016,#171407 75%)}
-#result.zero{color:#ffab92;background:radial-gradient(ellipse at center,#462221,#180e11 75%)}
-#result small{font-size:clamp(14px,2vmin,28px);letter-spacing:.22em;color:inherit;text-transform:uppercase}
-#points{font-size:min(41vmin,29vw);font-weight:900;line-height:1.05;letter-spacing:-.06em;font-variant-numeric:tabular-nums;text-shadow:0 0 60px #ffffff22;padding-right:.06em}
-#verdict{font-size:clamp(20px,5.2vmin,80px);color:white;font-weight:700;max-width:90vw;text-wrap:balance}
-#result button{margin:5vmin auto 0;background:#ffffff0f;border-color:#ffffff44;color:#fff}
-#result i{position:absolute;top:-6%;width:1vmin;height:2.6vmin;animation:fall 3s linear both;pointer-events:none}
-#result.reveal #points{animation:pop .48s ease-out}
+#result{position:absolute;z-index:2;inset:0;overflow:hidden;text-align:center;background:radial-gradient(ellipse at 50% 40%,#1d5440,#081411 76%);color:#79ffb4;isolation:isolate}
+#result.perfect{color:#ffe384;background:radial-gradient(ellipse at 50% 40%,#805814,#211808 75%)}
+#result.zero{color:#ffab92;background:radial-gradient(ellipse at 50% 40%,#622c25,#180e11 75%)}
+#scoreLabel{position:absolute;top:18%;left:0;width:100%;font-size:clamp(15px,3vmin,46px);letter-spacing:.16em;color:inherit;font-weight:700;text-transform:uppercase}
+#points{position:absolute;z-index:2;top:50%;left:50%;transform:translate(-50%,-50%);font-size:32vmin;font-weight:900;line-height:1;letter-spacing:-.06em;font-variant-numeric:tabular-nums;text-shadow:0 0 6vmin #ffffff25;padding-right:.06em}
+#result.reveal #scoreLabel{opacity:0}
+#result.reveal #points{top:11%;left:calc(100% - 16vmin);transform:translate(-50%,-50%) scale(.42);animation:corner .94s both}
+@keyframes corner{
+ 0%,45%{top:50%;left:50%;transform:translate(-50%,-50%) scale(1)}
+ 18%{transform:translate(-50%,-50%) scale(1.14)}
+ 100%{top:11%;left:calc(100% - 16vmin);transform:translate(-50%,-50%) scale(.42)}
+}
+#scoreArt{position:absolute;left:50%;top:38%;width:min(59vmin,78vw);height:59vh;object-fit:contain;transform:translate(-50%,-50%);pointer-events:none;filter:drop-shadow(0 2vh 2vh #0004)}
+#verdict{position:absolute;top:76%;left:50%;width:90%;transform:translate(-50%,-50%);font-size:min(5.1vmin,6vw);line-height:1.1;color:white;font-weight:800;text-wrap:balance;text-shadow:0 2px 12px #0007}
+#result:not(.reveal) :is(#scoreArt,#verdict){visibility:hidden}
+#result.reveal #scoreArt{animation:appear .42s .68s both}
+#result.reveal #verdict{animation:appear .32s .88s both}
+@keyframes appear{from{opacity:0;transform:translate(-50%,-42%) scale(.82)}to{opacity:1;transform:translate(-50%,-50%)}}
+#result button{position:absolute;bottom:3%;left:50%;transform:translateX(-50%);font-size:clamp(12px,1.9vmin,25px);padding:1vh 2vw;background:#ffffff0f;border-color:#ffffff44;color:#fff}
+#confetti{position:absolute;inset:0;pointer-events:none;z-index:-1}
+#result i{position:absolute;top:-6%;width:1vmin;height:2.6vmin;animation:fall 3s linear both}
 #result.perfect.reveal{animation:shake .36s ease-out}
-@keyframes pop{0%{transform:scale(.7)}50%{transform:scale(1.1)}}
 @keyframes shake{15%,65%{transform:translateX(-.6vw)}35%,80%{transform:translateX(.6vw)}}
 @keyframes fall{to{transform:translate(6vw,115vh) rotate(720deg)}}
-@media(prefers-reduced-motion:reduce){#result,#result #points{animation:none!important}#result i{display:none}}
-#scoreArt{position:absolute;left:3vw;top:43%;width:min(25vw,40vh);height:min(25vw,40vh);object-fit:contain;transform:translateY(-50%);pointer-events:none}
-#result:not(.reveal) #scoreArt{visibility:hidden}
-#result:has(#scoreArt:not([hidden])) #verdict{max-width:54vw}
-#result:has(#scoreArt:not([hidden])) #points{font-size:min(37vmin,21vw)}
-@media(max-aspect-ratio:1/1){
- #scoreArt{position:static;transform:none;margin:0 auto;width:23vmin;height:23vmin}
- #result:has(#scoreArt:not([hidden])) #verdict{max-width:90vw}
-}
+@media(max-aspect-ratio:3/4){#scoreArt{top:43%;height:45vh}#verdict{top:73%}}
+@media(prefers-reduced-motion:reduce){#result,#result *{animation:none!important}#result i{display:none}}
 </style>
 <header><svg viewBox="0 0 40 40"><rect width="40" height="40" rx="13" fill="#76f5a6"/><path d="M8 18v5m6-11v16m6-21v26m6-19v12m6-8v4" stroke="#10271b" stroke-width="3" stroke-linecap="round"/></svg><strong>Videokê <em>Lourenço</em></strong><small class="push" id="mode">Acervo local</small><button onclick="el('source').showModal()">Abrir acervo</button></header>
 <main><section><div class="line"><h1>Catálogo</h1><small id="count" class="push"></small></div>
@@ -90,6 +94,7 @@ body.singing{overflow:hidden;background:black}
 <button id="import" onclick="el('csv').click()" disabled>Associar CSV aos vídeos</button><input type="file" accept=".csv" id="csv" hidden>
 <p><button onclick="el('jingleFile').click()">Escolher sons de pontuação</button>
 <input hidden type="file" multiple id="jingleFile" accept="audio/*"></p>
+<audio id="roll" preload="auto" src="media/rufar.wav"></audio>
 <audio id="zero" preload="auto" src="media/nota-0.wav"></audio>
 <audio id="normal" preload="auto" src="media/nota-50-99.wav"></audio>
 <audio id="perfect" preload="auto" src="media/nota-100.wav"></audio>
@@ -247,7 +252,7 @@ function failedVideo(){
  toast('Não foi possível tocar este MP4. Verifique o formato e o acesso ao arquivo.')
 }
 function seek(n){if(local)v.currentTime=n;pos=n;progress()}
-const result=el('result'),sounds={0:el('zero'),100:el('perfect'),'50-99':el('normal')}
+const result=el('result'),sounds={roll:el('roll'),0:el('zero'),100:el('perfect'),'50-99':el('normal')}
 let scoring=false,rollTimer,returnTimer,revealTimer
 el('jingleFile').onchange=e=>{
  let count=0
@@ -298,7 +303,14 @@ function drawArt(score,random=Math.random){
 }
 const scoreArt=el('scoreArt')
 scoreArt.onload=()=>{scoreArt.hidden=false}
-scoreArt.onerror=()=>{scoreArt.hidden=true}
+let fallbackArt=''
+scoreArt.onerror=()=>{
+ if(fallbackArt){
+  const path=fallbackArt
+  fallbackArt=''
+  scoreArt.src=window.scoreImages?.[path]||path
+ }else scoreArt.hidden=true
+}
 function closeScore(){
  if(!scoring)return
  scoring=false
@@ -320,18 +332,28 @@ function finish(){
  const message=drawMessage(score)
  scoreArt.hidden=true
  const artPath=drawArt(score)
+ fallbackArt=score>=80?'media/nota-70.png':''
  scoreArt.src=window.scoreImages?.[artPath]||artPath
  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches
  el('pauseBar').hidden=true
  result.className=''
  result.hidden=false
- el('scoreLabel').textContent='Sorteando a nota'
+ el('scoreLabel').textContent='E a sua nota é…'
+ const drum=sounds.roll
+ if(!v.muted&&!drum.error){
+  drum.muted=false;drum.currentTime=0
+  drum.play().catch(()=>{})
+ }
  el('points').textContent='—'
  el('verdict').textContent=''
  el('dismissScore').focus({preventScroll:true})
- if(!reduced)rollTimer=setInterval(()=>{el('points').textContent=50+Math.floor(Math.random()*51)},65)
+ let tick=0
+ if(!reduced)rollTimer=setInterval(()=>{
+  el('points').textContent=String((++tick*7)%101).padStart(2,'0')
+ },56)
  revealTimer=setTimeout(()=>{
   clearInterval(rollTimer)
+  drum.pause()
   result.className='reveal '+(score===100?'perfect':score===0?'zero':'')
   el('scoreLabel').textContent=score===100?'Nota máxima':'Sua nota'
   el('points').textContent=score
@@ -342,8 +364,8 @@ function finish(){
   }
   const jingle=sounds[score]||sounds['50-99']
   if(!jingle.error&&!v.muted){jingle.muted=false;jingle.currentTime=0;jingle.play().catch(()=>{})}
-  returnTimer=setTimeout(closeScore,score===100?5200:3400)
- },reduced?0:1250)
+  returnTimer=setTimeout(closeScore,score===100?5700:4450)
+ },2350)
 }
 function fullscreen(){if(!singing)toggle()}
 stage.onclick=e=>{if(!scoring&&!e.target.closest('#pauseBar,#result')&&(current||queue.length))toggle()}
@@ -406,7 +428,7 @@ function preview(){
   {...sample,code:'01004',name:'Saudade na Varanda',artist:'Lia do Sertão'}
  ]
  index();current=sample;queue=songs.slice(1);local=true;url=v.src
- el('mode').textContent='MVP 0.3 • Acervo de teste'
+ el('mode').textContent='MVP 0.4 • Acervo de teste'
  el('import').disabled=false
  el('source').close()
  render();lineup();player()

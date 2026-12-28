@@ -27,21 +27,27 @@ Este README é escrito principalmente para o **parceiro front-end**. Tudo que en
 
 ## Escopo do MVP (primeira versão entregável)
 
-1. **Tela inicial com campo de busca**
+> Especificação completa (RF, RNF, regras da fila e contrato JSON/API) em [`docs/requisitos.md`](docs/requisitos.md).
+
+1. **Mesma tela com busca + fila única**
    - Input de texto para digitar nome da música ou do cantor.
    - Botão "Buscar" (ou busca ao digitar).
+   - Selecionar uma música nos resultados adiciona ela à **fila única** (pode repetir a mesma música).
+   - A fila permite **arrastar e soltar** para reordenar livremente.
+   - Cada música na fila tem um **botão de três pontinhos (`⋮`)** com: **Colocar na frente (`#1`)**, **Tocar agora** ou **Deletar da fila**.
 
 2. **Lista de resultados**
    - Cada item mostra: nome da música, cantor e uma miniatura/capa (se houver).
-   - Clicar no item abre/reproduz o vídeo.
+   - Clicar no item adiciona à fila.
 
-3. **Player de vídeo simples**
-   - Reproduz o `.mp4` selecionado com a letra na tela.
-   - Controles básicos: play/pause, volume, tela cheia.
+3. **Player de vídeo em tela cheia**
+   - Ao confirmar a próxima (`Enter`/clique) ou escolher **"Tocar agora"**, a música **sai da fila** e abre em tela cheia (tela limpa enquanto toca).
+   - Ao apertar **`Espaço`**, a música pausa e aparecem a **barra de progresso** (estilo YouTube/Spotify, para voltar/avançar no tempo que quiser) e os botões **Recomeçar** (volta para `0:00` e **fica pausada**), **Pular** e **Sair**.
+   - Ao terminar, pular ou sair, volta para a tela de busca/fila e **espera confirmação** para iniciar a próxima `#1`.
 
 4. **Catálogo de músicas**
-   - Os vídeos `.mp4` ficam em um HD/pasta local.
-   - O back-end (seu lado) expõe a lista de músicas disponíveis para o front consumir.
+   - Os vídeos `.mp4` ficam em um HD/pasta local (Windows e macOS).
+   - O back-end (seu lado) extrai música e cantor do nome do arquivo e expõe o catálogo para o front consumir.
 
 ---
 
@@ -96,10 +102,11 @@ Para vocês conseguirem trabalhar em paralelo, definam cedo:
 
 | O que o front precisa | O que o back (você) disponibiliza |
 |-----------------------|-----------------------------------|
-| Lista de músicas | `GET /musicas` → JSON com `id`, `titulo`, `cantor`, `caminho_video` ou `url` |
+| Lista de músicas | `GET /musicas` → JSON com `id`, `titulo`, `cantor`, `video` |
 | Detalhes de uma música | `GET /musicas/:id` |
 | Busca por texto | `GET /musicas?q=termo` → filtra por título ou cantor |
-| URL do vídeo | endereço direto do `.mp4` (local ou servido pelo back-end) |
+| Fila única (ler / adicionar / reordenar / frente / tocar / remover / encerrar) | `GET /fila`, `POST /fila`, `PATCH /fila/ordem`, `POST /fila/:itemId/frente`, `POST /fila/tocar`, `DELETE /fila/:itemId`, `POST /fila/encerrar` (detalhes em [`docs/requisitos.md`](docs/requisitos.md)) |
+| URL do vídeo | endereço direto do `.mp4` com suporte a `Range` HTTP (para a barra de progresso/seek funcionar bem) |
 
 Formato de exemplo (sugestão, podem ajustar):
 

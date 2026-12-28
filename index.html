@@ -50,6 +50,14 @@ body.singing{overflow:hidden;background:black}
 @keyframes shake{15%,65%{transform:translateX(-.6vw)}35%,80%{transform:translateX(.6vw)}}
 @keyframes fall{to{transform:translate(6vw,115vh) rotate(720deg)}}
 @media(prefers-reduced-motion:reduce){#result,#result #points{animation:none!important}#result i{display:none}}
+#scoreArt{position:absolute;left:3vw;top:43%;width:min(25vw,40vh);height:min(25vw,40vh);object-fit:contain;transform:translateY(-50%);pointer-events:none}
+#result:not(.reveal) #scoreArt{visibility:hidden}
+#result:has(#scoreArt:not([hidden])) #verdict{max-width:54vw}
+#result:has(#scoreArt:not([hidden])) #points{font-size:min(37vmin,21vw)}
+@media(max-aspect-ratio:1/1){
+ #scoreArt{position:static;transform:none;margin:0 auto;width:23vmin;height:23vmin}
+ #result:has(#scoreArt:not([hidden])) #verdict{max-width:90vw}
+}
 </style>
 <header><svg viewBox="0 0 40 40"><rect width="40" height="40" rx="13" fill="#76f5a6"/><path d="M8 18v5m6-11v16m6-21v26m6-19v12m6-8v4" stroke="#10271b" stroke-width="3" stroke-linecap="round"/></svg><strong>Videokê <em>Lourenço</em></strong><small class="push" id="mode">Acervo local</small><button onclick="el('source').showModal()">Abrir acervo</button></header>
 <main><section><div class="line"><h1>Catálogo</h1><small id="count" class="push"></small></div>
@@ -57,7 +65,7 @@ body.singing{overflow:hidden;background:black}
 <div class="line tabs" id="tabs"></div><div id="results"></div><button id="more" hidden>Mostrar mais</button></section>
 <aside class="side"><div class="panel"><div class="stage" id="stage" tabindex="-1" aria-label="Palco do videokê"><div class="wave" id="wave"></div><div id="caption" class="caption"></div><span id="badge" class="badge"></span><video preload="auto" playsinline controls id="video" src="media/01002.mp4"></video>
 <div id="result" hidden>
-<small id="scoreLabel"></small><div id="points" aria-hidden="true"></div>
+<img id="scoreArt" alt="" hidden><small id="scoreLabel"></small><div id="points" aria-hidden="true"></div>
 <p id="verdict" role="status"></p>
 <button id="dismissScore" onclick="closeScore()">Voltar ao catálogo</button>
 <div id="confetti" aria-hidden="true"></div></div>
@@ -259,15 +267,28 @@ function drawScore(random=Math.random){
  if(ticket<150)return 100
  return 50+Math.floor((ticket-150)/17)
 }
+// Em cada faixa, as quatro mensagens têm pesos de 35%, 30%, 20% e 15%.
 const reactions={
- 0:['NT: nem tentou!','Desliga o microfone!','O microfone estava ligado?','Hoje o playback venceu!'],
- 5:['Treina mais um pouquinho!','Que tal uma aula de canto?','O importante é participar!'],
- 6:['Craque do chuveiro!','O shampoo pediu bis!','Cantando no chuveiro, hein?'],
- 7:['Já dá pra cantar no churrasco!','A família aprovou!','Tá pegando o jeito!'],
- 8:['Arrasou!','Já pode pedir cachê!','Essa merece bis!'],
- 9:['Cadê o contrato da gravadora?','Que vozeirão!','Já pode sair em turnê!'],
- 10:['É você, Michael Jackson?','Elvis Presley está entre nós!','Nasceu uma estrela!','Nota máxima! O palco é seu!']
+ 0:['NT: nem tentou!', 'Desliga o microfone!', 'Até o eco ficou em silêncio.', 'O microfone pediu demissão!'],
+ 5:['Treina mais um pouquinho!', 'A letra veio. A afinação ficou em casa.', 'Que tal uma aula de canto?', 'A música foi pra um lado e você pro outro!'],
+ 6:['Craque do chuveiro!', 'O shampoo pediu bis!', 'Já dá pra cantar de porta aberta!', 'Com o eco do banheiro, era 90!'],
+ 7:['Já garantiu o show do churrasco!', 'No refrão você se encontrou!', 'A família começou a cantar junto!', 'Mais um ensaio e a garagem vira palco!'],
+ 8:['Que vozeirão!', 'Já pode cobrar cachê!', 'Até quem veio só comer parou pra ouvir!', 'O vizinho aumentou o volume!'],
+ 9:['A plateia quer bis!', 'Quem deixou um profissional entrar?', 'Cadê a caneta pra dar autógrafo?', 'Alô, gravadora? Achei a voz que faltava!'],
+ 10:['O palco é seu, lenda!', 'É você, Michael Jackson?', 'Elvis voltou e tá cantando aqui!', 'Parem a festa! Temos uma estrela!']
 }
+function drawMessage(score,random=Math.random){
+ const roll=random()
+ return reactions[Math.floor(score/10)][roll<.35?0:roll<.65?1:roll<.85?2:3]
+}
+function drawArt(score,random=Math.random){
+ const variant=n=>1+Math.floor(random()*n)
+ const key=score===0?'0-'+variant(2):score===100?'100-'+variant(3):Math.floor(score/10)*10
+ return 'media/nota-'+key+'.png'
+}
+const scoreArt=el('scoreArt')
+scoreArt.onload=()=>{scoreArt.hidden=false}
+scoreArt.onerror=()=>{scoreArt.hidden=true}
 function closeScore(){
  if(!scoring)return
  scoring=false
@@ -283,8 +304,10 @@ function finish(){
  if(!singing||!playing||!current||scoring)return
  scoring=true;playing=false
  const score=drawScore()
- const messages=reactions[Math.floor(score/10)]
- const message=messages[Math.floor(Math.random()*messages.length)]
+ const message=drawMessage(score)
+ scoreArt.hidden=true
+ const artPath=drawArt(score)
+ scoreArt.src=window.scoreImages?.[artPath]||artPath
  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches
  el('pauseBar').hidden=true
  result.className=''

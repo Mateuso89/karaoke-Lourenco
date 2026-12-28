@@ -1,5 +1,6 @@
 """Cria a versão local do MVP com o MP4 original embutido, sem recodificação."""
 import base64
+import json
 from pathlib import Path
 from sys import argv
 
@@ -19,5 +20,12 @@ for name in ("nota-0.wav", "nota-50-99.wav", "nota-100.wav"):
     if sound.is_file():
         html = html.replace(f'src="media/{name}"'.encode(),
                             b'src="data:audio/wav;base64,' + base64.b64encode(sound.read_bytes()) + b'"')
+images = {}
+for key in ("0-1", "0-2", "50", "60", "70", "80", "90", "100-1", "100-2", "100-3"):
+    path = f"media/nota-{key}.png"
+    if (root / path).is_file():
+        images[path] = "data:image/png;base64," + base64.b64encode((root / path).read_bytes()).decode()
+if images:
+    html = html.replace(b"<script>", b"<script>window.scoreImages=" + json.dumps(images).encode() + b";", 1)
 out.write_bytes(html.replace(marker, embedded))
 print(out)

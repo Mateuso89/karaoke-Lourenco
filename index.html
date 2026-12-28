@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Videokê Lourenço</title>
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Videokê Lourenço · MVP 0.3</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101313;color:#fafffc;font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--accent:#69ef9f;--line:#303b37;--muted:#a8bbb1;color-scheme:dark}header,.line,.tools,.row,button,label,.controls,.track{display:flex;align-items:center;gap:12px}header{height:78px;border-bottom:1px solid var(--line);padding:0 max(4vw,(100vw - 1380px)/2);background:#151918}header strong{font-size:21px;letter-spacing:-.8px}em{color:var(--accent);font-style:normal}header svg{width:40px;height:40px}button,label{font:inherit;font-size:14px;cursor:pointer;background:#242c29;border:1px solid #394640;color:inherit;border-radius:10px;padding:10px 14px;justify-content:center}button:hover,label:hover{background:#305540}button:disabled{opacity:.4;cursor:default}button:focus-visible,label:focus-within{outline:2px solid var(--accent)}.push{margin-left:auto}main{max-width:1500px;margin:auto;padding:34px 4vw;display:grid;grid-template-columns: minmax(0,1.6fr) minmax(350px,1fr);gap:3vw}h1,h2,p{margin:0}h1{font-size:32px;letter-spacing:-1.2px}h2{font-size:21px;letter-spacing:-.5px}small,.sub{color:var(--muted);font-size:13px}.search{margin:22px 0 16px;background:#1e2523;border-radius:14px;padding:0 17px;border:1px solid #414e48;height:58px;color:var(--accent)}.search:focus-within{border-color:var(--accent)}input[type=search]{background:transparent;color:white;font:inherit;width:100%;outline:none;border:0}input::placeholder{color:#9eafa7}.icon{width:20px;height:20px;flex:none}kbd{border:1px solid #48584e;border-radius:6px;padding:3px 7px;color:#bccdc3}.tabs{gap:8px;margin-bottom:16px}.tabs button{border-radius:30px;padding:8px 16px;background:none;color:#c2d3ca}.tabs .on{background:#204736;color:#cbffdc;border-color:#387655}.row{min-height:74px;border-bottom:1px solid #28302e;padding:10px 3px}.row:hover{background:#1b2420}.code{font:13px monospace;color:#baccc2;letter-spacing:.4px}.info{min-width:0;flex:1}.info b,.info small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.info small{margin-top:5px}.art{height:48px;width:48px;flex:none;border-radius:10px;overflow:hidden}.flat{background:transparent;border:none;padding:7px;color:#b4cabe}.add{background:#203d30;color:#8fffb3;padding:8px;border:0}.fav{color:#ff90b2}.panel{border:1px solid var(--line);border-radius:20px;overflow:hidden;background:#191e1d}.stage{background:radial-gradient(ellipse at 50% 150%,#188452,transparent 75%),linear-gradient(125deg,#153729,#10201c);position:relative;aspect-ratio:16/8.6;overflow:hidden;display:grid;place-items:center;text-align:center}.stage video{position:absolute;width:100%;height:100%;background:black;object-fit:contain}.wave{position:absolute;width:100%;bottom:0;opacity:.85}.stage h2{font-size:clamp(20px,2vw,30px);margin-bottom:7px}.stage p{color:#d2ffe8}.stage .caption{position:relative;padding:0 16px 12px;max-width:100%;overflow-wrap:anywhere}.badge{position:absolute;left:17px;top:15px;font-size:11px;font-weight:700;letter-spacing:1.3px;color:#d8ffe4}.badge:before{content:'●';color:#c9ff86;margin-right:7px}.controlbox{padding:15px 20px}.track{font:12px monospace;color:#b9cec3}.track input{width:100%;accent-color:#63ed9b}.controls{justify-content:space-between;margin-top:10px;gap:2px}.primary{background:#69ef9f;color:#092217;border:0;border-radius:50%;width:48px;height:48px}.primary:hover{background:#a2ffc8}.queue{padding:21px;margin-top:18px}.queue .row{gap:7px}.queue .row:last-child{border:none}.queue .flat{padding:4px}.queue .icon{width:17px}.num{color:var(--accent);font-size:13px;font-weight:bold;background:#233f33;border-radius:7px;padding:4px 8px}.empty{text-align:center;color:var(--muted);padding:32px 4px;line-height:1.6}.notice{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#dbffe5;color:#102419;padding:12px 20px;border-radius:12px;z-index:5;box-shadow:0 4px 20px #0006}.side{position:sticky;top:14px;align-self:start}.queueList{max-height:32vh;overflow:auto}dialog{width:min(480px,94vw);border:1px solid #46534c;border-radius:18px;padding:26px;background:#1d2321;color:white}dialog p{line-height:1.55;color:#c0d4ca;margin:16px 0}dialog::backdrop{background:#070a09bf}dialog label{margin-top:12px} [hidden]{display:none!important}
 @media(max-width:850px){main{display:flex;flex-direction:column;padding-top:20px}.side{position:static;width:100%;order:-1;display:grid;grid-template-columns:1fr 1fr;gap:12px}.queue{margin:0;padding:13px}.queueList{max-height:230px}.stage{aspect-ratio:16/8}.tools{gap:4px}}
@@ -82,6 +82,7 @@ body.singing{overflow:hidden;background:black}
 </aside></main>
 <div class="notice" hidden role="status" id="toast"></div>
 <dialog id="source"><div class="line"><h2>Abrir acervo</h2><button class="push flat" onclick="el('source').close()">Fechar</button></div>
+<button id="testEnd" disabled>Testar os últimos 5 segundos</button>
 <p>Escolha a pasta Musicas do HD ou vídeos deste computador. O navegador lê os MP4 localmente, sem copiar ou enviar os vídeos. Trocar de acervo reinicia a fila.</p>
 <button onclick="el('folder').click()">Selecionar pasta</button><input id="folder" type="file" webkitdirectory multiple hidden>
 <p><button onclick="el('files').click()">Escolher vídeos MP4</button><input id="files" type="file" accept="video/mp4,.mp4" multiple hidden></p>
@@ -166,7 +167,14 @@ document.onkeydown=e=>{
  }
  if(e.key==='/'&&!el('source').open&&document.activeElement!==q){e.preventDefault();q.focus()}}
 function clock(n){return Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0')}
+el('testEnd').onclick=()=>{
+ if(!current||!local||!Number.isFinite(len)||len<=0)return
+ el('source').close()
+ seek(Math.max(0,len-5))
+ toggle()
+}
 function progress(){
+ el('testEnd').disabled=!current||!local||!Number.isFinite(len)||len<=0
  el('time').textContent=clock(pos);el('duration').textContent=clock(len);el('seek').disabled=!len;el('seek').max=len||1;el('seek').value=pos
 }
 function controls(){
@@ -398,7 +406,7 @@ function preview(){
   {...sample,code:'01004',name:'Saudade na Varanda',artist:'Lia do Sertão'}
  ]
  index();current=sample;queue=songs.slice(1);local=true;url=v.src
- el('mode').textContent='Acervo de teste'
+ el('mode').textContent='MVP 0.3 • Acervo de teste'
  el('import').disabled=false
  el('source').close()
  render();lineup();player()

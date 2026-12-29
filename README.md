@@ -137,3 +137,13 @@ Formato de exemplo (sugestão, podem ajustar):
 ---
 
 Pronto para começar? Se quiser, ajuste o stack ou a estrutura acima e commite este README no repositório.
+
+### Demonstrações para Mac e Windows
+
+No macOS com Go, Python 3.9+ e ferramentas de linha de comando do Xcode, coloque o vídeo de teste em `media/01002.mp4`. Use o projeto Go extraído da entrega `6f85704` como argumento.
+
+```sh
+CGO_ENABLED=0 python3 tools/gerar_apps.py /caminho/para/projeto-go
+```
+
+Em `dist/demo`, cada ZIP contém o aplicativo, três entradas de teste com o mesmo vídeo, o catálogo e os recursos de pontuação. Extraia a pasta completa e abra Karaoke.app (Mac Intel ou Apple Silicon) ou Karaoke.exe (Windows x64). A interface abre no navegador padrão. A assinatura do Mac é local. Use `--saida` com uma pasta vazia para uma nova compilação. Mantenha a demonstração separada do acervo real.

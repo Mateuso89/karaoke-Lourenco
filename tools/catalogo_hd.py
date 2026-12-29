@@ -65,6 +65,11 @@ def revisar(code, fields, ini):
         '04611': "TIE A YELLOW RIBBON 'ROUND THE OLD OAK TREE",
         '06345': 'QUANDO VOCÊ PASSA (TURUTURU)',
     }
+    if code == '19406':
+        for artist, title, start in ini:
+            if (artist.casefold(), title.casefold()) == ('joe esposito', 'lady, lady, lady') and start:
+                return ['Joe Esposito', 'LADY, LADY, LADY', start[:1].upper() + start[1:]]
+        raise ValueError('Confira o cadastro 19406 no BD.ini')
     cantor, titulo, inicio = fields
     return [artistas.get(code, cantor), titulos.get(code, titulo), inicio]
 
@@ -75,7 +80,7 @@ def chave_busca(code, fields, pc):
     return pc.normalizar(' '.join([code, *fields, aliases.get(code, '')]))
 
 
-REVISADOS = set("01002 01003 01005 01011 01020 01096 01102 01137 01145 02782 03493 03733 03778 04250 04404 04420 04611 04837 04845 06258 06292 06306 06337 06341 06345 06441 06468 06584 06681 06810 07416 07504 15528 15545 15886 16004 16272 16275 16350 16385 19635 19651 19664 19718".split())
+REVISADOS = set("01002 01003 01005 01011 01020 01096 01102 01137 01145 02782 03493 03733 03778 04250 04404 04420 04611 04837 04845 06258 06292 06306 06337 06341 06345 06441 06468 06584 06681 06810 07416 07504 15528 15545 15886 16004 16272 16275 16350 16385 19406 19635 19651 19664 19718".split())
 
 
 def gerar(hd, destino, pc):

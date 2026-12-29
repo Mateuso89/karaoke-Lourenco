@@ -147,3 +147,15 @@ CGO_ENABLED=0 python3 tools/gerar_apps.py /caminho/para/projeto-go
 ```
 
 Em `dist/demo`, cada ZIP contém o aplicativo, três entradas de teste com o mesmo vídeo, o catálogo e os recursos de pontuação. Extraia a pasta completa e abra Karaoke.app (Mac Intel ou Apple Silicon) ou Karaoke.exe (Windows x64). A interface abre no navegador padrão. A assinatura do Mac é local. Use `--saida` com uma pasta vazia para uma nova compilação. Mantenha a demonstração separada do acervo real.
+
+### Aplicativos com acervo real
+
+No Mac, use o mesmo projeto Go da demonstração e instale PyMuPDF 1.26.5 no ambiente Python. Execute na raiz do repositório com o caminho da pasta HDOKE montada.
+
+```sh
+CGO_ENABLED=0 python3 tools/gerar_apps.py /caminho/para/projeto-go --hd /Volumes/HDKaraoke/HDOKE
+```
+
+A pasta de saída `dist/VideokeLourenco` reúne `Karaoke.app`, `Karaoke.exe`, `media` e `dados`. Coloque a pasta VideokeLourenco inteira dentro de HDOKE, ao lado de Musicas. Abra o aplicativo pelo HD ou pelo compartilhamento que mostra ambas as pastas. O compartilhamento restrito à pasta de instalação serve apenas para transferir os quatro itens. As duas versões usam o mesmo banco SQLite e os mesmos sons e mascotes. O aplicativo abre no navegador padrão e busca no máximo 50 resultados por página.
+
+O gerador lê os nomes e tamanhos dos MP4 em Musicas. Preserva zeros iniciais e a extensão original. Usa as quatro colunas do PDF Ordem cantor 34B e 11D, completa textos cortados com a planilha 34D e usa o BD.ini para resolver ambiguidades ou preencher ausências. O CSV em dados aponta divergências entre títulos para conferência. Nenhum vídeo é copiado. Se o acervo mudar, gere em uma nova pasta vazia com `--saida` e confira o catálogo antes de substituir o anterior.

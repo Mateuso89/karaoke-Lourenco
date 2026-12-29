@@ -1,4 +1,4 @@
-"""Gera as duas demonstrações locais no Mac com o backend fornecido à parte."""
+"""Gera as duas versões portáteis no Mac com o backend fornecido à parte."""
 import argparse
 from pathlib import Path
 import plistlib
@@ -30,7 +30,7 @@ def demo(folder, source):
     ini.unlink()
 
 
-def build(source, out):
+def build(source, out, hd=None):
     html = (ROOT / "index.html").read_text(encoding="utf8")
     version = re.search(r"MVP (\d+\.\d+\.\d+)", html)[1]
     if out.exists() and any(out.iterdir()):
@@ -46,6 +46,17 @@ def build(source, out):
             "http.ServeContent(w, r, info.Name(), info.ModTime(), f)",
             "http.ServeContent(w, r, info.Name(), info.ModTime(), io.NewSectionReader(f, 0, info.Size()))",
         ))
+        if hd:
+            # Na instalação real, a pasta do aplicativo fica ao lado de Musicas.
+            paths = work / "backend/media.go"
+            original = paths.read_text()
+            signature = "func ResolveVideoPath(root, rel string) (string, error) {"
+            if original.count(signature) != 1:
+                raise ValueError("Confira a versão do backend e a resolução de vídeos")
+            paths.write_text(original.replace(signature, signature + """
+    if strings.EqualFold(filepath.Base(root), "VideokeLourenco") {
+        root = filepath.Dir(root)
+    }"""))
         (work / "tools").mkdir()
         script = work / "tools/empacotar_portatil.py"
         shutil.copyfile(source / "tools" / script.name, script)
@@ -59,18 +70,29 @@ def build(source, out):
         shutil.copyfile(ROOT / "media/rufar.wav", media / "nota-rufar.wav")
         subprocess.run(["go", "test", "-trimpath", "./..."], cwd=work, check=True)
         out.mkdir(parents=True, exist_ok=True)
+        if hd:
+            import catalogo_hd
+            sys.path.insert(0, str(source / "tools"))
+            import preparar_catalogo
+            catalogo_hd.gerar(hd, out / "dados", preparar_catalogo)
+            shutil.copytree(media, out / "media")
         for platform, name in [("macos", "Karaoke.app"), ("windows", "Karaoke.exe")]:
             subprocess.run([sys.executable, script, platform], check=True)
             folder = out / ("Karaoke-Mac" if platform == "macos" else "Karaoke-Windows")
-            folder.mkdir()
-            app = folder / name
-            shutil.move(str(work / "dist" / name), app)
+            if hd:
+                folder = out
+            else:
+                folder.mkdir()
+            app = work / "dist" / name
             if platform == "macos":
                 plist = app / "Contents/Info.plist"
                 info = plistlib.loads(plist.read_bytes())
                 info.update(CFBundleShortVersionString=version, CFBundleVersion=version)
                 plist.write_bytes(plistlib.dumps(info))
                 subprocess.run(["codesign", "--force", "--sign", "-", app], check=True)
+            shutil.move(str(app), folder / name)
+            if hd:
+                continue
             shutil.copytree(media, folder / "media")
             demo(folder, source)
             with ZipFile(folder.with_suffix(".zip"), "w") as archive:
@@ -83,6 +105,8 @@ def build(source, out):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("backend", type=Path, help="Raiz do projeto Go extraído")
-    parser.add_argument("--saida", type=Path, default=ROOT / "dist/demo")
+    parser.add_argument("--hd", type=Path, help="Pasta HDOKE de origem, somente leitura")
+    parser.add_argument("--saida", type=Path)
     args = parser.parse_args()
-    build(args.backend.resolve(), args.saida.resolve())
+    out = args.saida or ROOT / ("dist/VideokeLourenco" if args.hd else "dist/demo")
+    build(args.backend.resolve(), out.resolve(), args.hd)

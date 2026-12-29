@@ -47,6 +47,16 @@ def build(source, out, hd=None):
             "http.ServeContent(w, r, info.Name(), info.ModTime(), io.NewSectionReader(f, 0, info.Size()))",
         ))
         if hd:
+            # O VFS padrão do macOS tenta usar bloqueios AFP ao ler SQLite via
+            # SMB. O catálogo já é imutável e somente leitura. Feche o app
+            # antes de trocar o arquivo. Preserve o VFS nativo no Windows.
+            catalog = work / "backend/catalog.go"
+            spec = catalog.read_text()
+            marker = 'return u.String() + "?mode=ro&immutable=1'
+            if marker not in spec:
+                raise ValueError("Verifique o modo de abertura do catálogo")
+            catalog.write_text(spec.replace('"os"', '"os"\n    "runtime"', 1).replace(
+                marker, 'if runtime.GOOS == "darwin" { return u.String() + "?mode=ro&immutable=1&vfs=unix-none&_pragma=query_only(1)" }\n    '+marker))
             # Na instalação real, a pasta do aplicativo fica ao lado de Musicas.
             paths = work / "backend/media.go"
             original = paths.read_text()

@@ -41,6 +41,43 @@ def ler_pdf(path):
     return rows
 
 
+# Ajustes conferidos na abertura dos vídeos desta edição do HD.
+def revisar(code, fields, ini):
+    artistas = {
+        '03493': 'Beto Guedes e Ronaldo Bastos',
+        '03733': 'Emílio Santiago e Verônica Sabino',
+        '03778': 'Milton Nascimento e Marcos Valle',
+        '04250': 'Fagner, Zezé Di Camargo e Luciano',
+        '04420': 'Enrique Iglesias e Sandy e Júnior',
+        '06258': 'Chitãozinho e Xororó e Roupa Nova',
+        '06341': 'Miltinho Edilberto e Falamansa',
+        '06345': 'Sandy e Júnior',
+        '06468': 'Milton Nascimento e Chico Buarque',
+        '06584': 'Pedro e Thiago',
+        '06681': 'Ney Matogrosso e Pedro Luís e a Parede',
+        '16385': 'Dilsinho e Ivete Sangalo',
+        '19651': 'The Pretenders',
+    }
+    titulos = {
+        '04404': 'NÃO SE REPRIMA (NO TE REPRIMAS)',
+        '04420': "YOU'RE MY #1",
+        '04837': 'MAMBO NUMBER FIVE',
+        '04611': "TIE A YELLOW RIBBON 'ROUND THE OLD OAK TREE",
+        '06345': 'QUANDO VOCÊ PASSA (TURUTURU)',
+    }
+    cantor, titulo, inicio = fields
+    return [artistas.get(code, cantor), titulos.get(code, titulo), inicio]
+
+
+
+def chave_busca(code, fields, pc):
+    aliases = {'04420': 'you are my number 1', '04837': 'mambo no 5 mambo 5'}
+    return pc.normalizar(' '.join([code, *fields, aliases.get(code, '')]))
+
+
+REVISADOS = set("01002 01003 01005 01011 01020 01096 01102 01137 01145 02782 03493 03733 03778 04250 04404 04420 04611 04837 04845 06258 06292 06306 06337 06341 06345 06441 06468 06584 06681 06810 07416 07504 15528 15545 15886 16004 16272 16275 16350 16385 19635 19651 19664 19718".split())
+
+
 def gerar(hd, destino, pc):
     files = inventario(hd)
     videos = {name[:5]: Path(name) for name in files}
@@ -73,12 +110,13 @@ def gerar(hd, destino, pc):
                     fields[i] = full.upper() if i == 1 else full.title() if i == 0 else full[:1].upper()+full[1:]
         elif not printed:
             fields = [fields[0].title(), fields[1].upper(), fields[2][:1].upper()+fields[2][1:]]
+        fields = revisar(code, fields, ini[code])
         if not all(fields):
             raise ValueError('Ficha incompleta: ' + code)
         similar = max((SequenceMatcher(None, key(fields[1]), key(r[1])).ratio() for r in ini[code]), default=0)
-        if similar < .8 or len(set(printed)) > 1:
+        if code not in REVISADOS and (similar < .8 or len(set(printed)) > 1):
             audit.append((code, fields[1], ' / '.join(r[1] for r in ini[code])))
-        rows.append((code, *fields, 'Musicas/'+filename.name, pc.normalizar(' '.join([code, *fields]))))
+        rows.append((code, *fields, 'Musicas/'+filename.name, chave_busca(code, fields, pc)))
 
     destino.mkdir(parents=True, exist_ok=True)
     with closing(sqlite3.connect(destino / 'catalogo.sqlite')) as db:

@@ -159,3 +159,7 @@ CGO_ENABLED=0 python3 tools/gerar_apps.py /caminho/para/projeto-go --hd /Volumes
 A pasta de saída `dist/VideokeLourenco` reúne `Karaoke.app`, `Karaoke.exe`, `media` e `dados`. Coloque a pasta VideokeLourenco inteira dentro de HDOKE, ao lado de Musicas. Abra o aplicativo pelo HD ou pelo compartilhamento que mostra ambas as pastas. O compartilhamento restrito à pasta de instalação serve apenas para transferir os quatro itens. As duas versões usam o mesmo banco SQLite e os mesmos sons e mascotes. O aplicativo abre no navegador padrão e busca no máximo 50 resultados por página.
 
 O gerador lê os nomes e tamanhos dos MP4 em Musicas. Preserva zeros iniciais e a extensão original. Usa as quatro colunas do PDF Ordem cantor 34B e 11D, completa textos cortados com a planilha 34D e usa o BD.ini para resolver ambiguidades ou preencher ausências. O CSV em dados aponta divergências entre títulos para conferência. Nenhum vídeo é copiado. Se o acervo mudar, gere em uma nova pasta vazia com `--saida` e confira o catálogo antes de substituir o anterior.
+
+### Sugestões
+
+Em Todas, uma busca vazia de resultados permite confirmar a sugestão. Enter foca a opção e outro Enter confirma. O arquivo dados/sugestoes.csv exige acesso de escrita e soma pedidos equivalentes. Preserve esse arquivo ao atualizar o app. No HTML avulso a lista fica no navegador e pode ser baixada após sugerir.

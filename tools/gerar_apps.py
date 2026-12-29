@@ -46,6 +46,13 @@ def build(source, out, hd=None):
             "http.ServeContent(w, r, info.Name(), info.ModTime(), f)",
             "http.ServeContent(w, r, info.Name(), info.ModTime(), io.NewSectionReader(f, 0, info.Size()))",
         ))
+        for module in (ROOT / 'tools/sugestoes').glob('*.go'):
+            shutil.copyfile(module, work / 'backend' / module.name)
+        route = 'case p == "/fila":'
+        if handler.read_text().count(route) != 1:
+            raise ValueError("Verifique as rotas do backend")
+        handler.write_text(handler.read_text().replace(route,
+            'case p == "/sugestoes":\n\t\ta.handleSuggestion(w, r)\n\t' + route))
         if hd:
             # O VFS padrão do macOS tenta usar bloqueios AFP ao ler SQLite via
             # SMB. O catálogo já é imutável e somente leitura. Feche o app
@@ -101,10 +108,14 @@ def build(source, out, hd=None):
                 plist.write_bytes(plistlib.dumps(info))
                 subprocess.run(["codesign", "--force", "--sign", "-", app], check=True)
             shutil.move(str(app), folder / name)
+            suggestions = folder / 'dados/sugestoes.csv'
+            if not hd:
+                shutil.copytree(media, folder / "media")
+                demo(folder, source)
+            if not suggestions.exists():
+                suggestions.write_bytes("Busca;Pedidos;Primeiro pedido;Último pedido\r\n".encode("utf-8-sig"))
             if hd:
                 continue
-            shutil.copytree(media, folder / "media")
-            demo(folder, source)
             with ZipFile(folder.with_suffix(".zip"), "w") as archive:
                 for path in sorted(folder.rglob("*")):
                     if path.is_file():
